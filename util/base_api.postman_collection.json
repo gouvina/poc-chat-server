@@ -778,6 +778,60 @@
 					"response": []
 				},
 				{
+					"name": "Get Documents Sorted",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/documents?sortBy=score&sortOrder=DESC",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"documents"
+							],
+							"query": [
+								{
+									"key": "sortBy",
+									"value": "score"
+								},
+								{
+									"key": "sortOrder",
+									"value": "DESC"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Documents Paginated",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/documents?limit=45&offset=45",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"documents"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "45"
+								},
+								{
+									"key": "offset",
+									"value": "45"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Get Document",
 					"request": {
 						"method": "GET",
