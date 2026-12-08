@@ -11,7 +11,7 @@ export class DocumentController {
     @Get()
     async getDocuments(
         @Query() filters: FilterDocumentDto,
-    ): Promise<DocumentDto[]> {
+    ): Promise<{ data: DocumentDto[], total: number }> {
         let scoreFilter: ScoreFilter | undefined
 
         if (filters.scoregt !== undefined) {
@@ -26,7 +26,16 @@ export class DocumentController {
             }
         }
 
-        return this.documentService.getDocuments(scoreFilter, filters.version, filters.rollId, filters.text)
+        return this.documentService.getDocuments(
+            scoreFilter,
+            filters.version,
+            filters.rollId,
+            filters.text,
+            filters.sortBy,
+            filters.sortOrder,
+            filters.limit,
+            filters.offset
+        )
     }
 
     @Get(':id')

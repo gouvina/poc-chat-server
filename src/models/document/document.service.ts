@@ -1,11 +1,18 @@
-import { ConflictException, Injectable, NotFoundException, Query } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { DataSource, Repository } from "typeorm";
 import { Document } from "src/entities/document.entity";
 import { DocumentDto } from "./dto/document.dto";
 import { CreateDocumentDto } from "./dto/create-document.dto"
 import { plainToInstance } from "class-transformer";
-import { ScoreFilter } from "./dto/filter-document.dto";
+import { DocumentSortBy, ScoreFilter, SortOrder } from "./dto/filter-document.dto";
+
+const sortColumns: Record<DocumentSortBy, string> = {
+    [DocumentSortBy.ID]: "document.id",
+    [DocumentSortBy.ROLL_NUMBER]: "roll.id",
+    [DocumentSortBy.PAGE]: "document.page",
+    [DocumentSortBy.SCORE]: "document.score"
+}
 
 @Injectable()
 export class DocumentService {
@@ -19,8 +26,12 @@ export class DocumentService {
         scoreFilter?: ScoreFilter,
         version?: string,
         rollId?: number,
-        textFilter?: string
-    ): Promise<DocumentDto[]> {
+        textFilter?: string,
+        sortBy?: DocumentSortBy,
+        sortOrder?: SortOrder,
+        limit: number = 45,
+        offset: number = 0
+    ): Promise<{ data: DocumentDto[], total: number }> {
         const query = this.documentRepository
             .createQueryBuilder("document")
             .leftJoinAndSelect("document.roll", "roll")
@@ -43,9 +54,18 @@ export class DocumentService {
 
         }
 
+        const total = await query.getCount()
+
+        query
+            .orderBy(sortColumns[sortBy ?? DocumentSortBy.ID], sortOrder ?? SortOrder.ASC)
+            .addOrderBy("document.id", "ASC")
+            .take(limit)
+            .skip(offset)
+
+
         const documents = await query.getMany()
 
-        return documents.map(document => plainToInstance(DocumentDto, document))
+        return { data: documents.map(document => plainToInstance(DocumentDto, document)), total }
     }
 
     async getDocument(id: number): Promise<DocumentDto | null> {

@@ -18,7 +18,7 @@ export class QueryService {
 
     async createQuery(dto: CreateQueryDto): Promise<QueryDto> {
         const answer = 'Boilerplate answer' // TODO: add code to generate answer
-        const documents = await this.documentService.getDocuments() // TODO: add code to search documents for query
+        const { data: documents } = await this.documentService.getDocuments() // TODO: add code to search documents for query
 
         const keywords = dto.keywords
             .map(keyword => keyword.trim())
@@ -55,9 +55,12 @@ export class QueryService {
         }))
     }
 
-    async getQuery(id: string): Promise<QueryDto | null> {
+    async getQuery(id: string, userId: string): Promise<QueryDto | null> {
         const query = await this.queryRepository.findOne({
-            where: { id },
+            where: {
+                id,
+                user: { id: userId }
+            },
             relations: {
                 documents: {
                     roll: true
